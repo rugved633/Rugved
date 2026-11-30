@@ -1,0 +1,6 @@
+{
+  "name": "Bharat Vice: Rugved & Vinod",
+  "description": "Open-world 3D crime, heist, and business empire sandbox set in a coastal Indian metropolis with dual protagonists Rugved and Vinod, vehicles, helicopters, submarines, horses, and dynamic weather.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

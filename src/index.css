@@ -1,0 +1,488 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #090d14;
+    color: #f4f6fa;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+.font-display {
+  font-family: 'Bebas Neue', Impact, sans-serif;
+  letter-spacing: 0.05em;
+}
+
+.font-mono-nums {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes police-siren-sweep {
+  0%, 100% {
+    background-position: 0% 50%;
+    border-color: rgba(239, 68, 68, 0.85);
+  }
+  50% {
+    background-position: 100% 50%;
+    border-color: rgba(56, 189, 248, 0.85);
+  }
+}
+
+@keyframes pursuit-eq-rise {
+  0%, 100% {
+    transform: scaleY(0.65);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes pursuit-eq-fall {
+  0%, 100% {
+    transform: scaleY(0.82);
+  }
+  50% {
+    transform: scaleY(0.42);
+  }
+}
+
+@keyframes cooldown-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-siren-border {
+  animation: police-siren-sweep 0.9s linear infinite;
+}
+
+.animate-eq-rise {
+  transform-origin: bottom;
+  animation: pursuit-eq-rise 0.55s ease-in-out infinite;
+}
+
+.animate-eq-fall {
+  transform-origin: bottom;
+  animation: pursuit-eq-fall 1.15s ease-in-out infinite;
+}
+
+.animate-cooldown-sweep {
+  animation: cooldown-sweep 1.8s linear infinite;
+}
+
+@keyframes phone-rotate-landscape {
+  0%, 15% {
+    transform: rotate(0deg);
+  }
+  50%, 85% {
+    transform: rotate(-90deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-phone-rotate {
+  animation: phone-rotate-landscape 2.2s ease-in-out infinite;
+}
+
+@keyframes health-regen-pulse {
+  0%, 100% {
+    opacity: 0.78;
+    filter: brightness(0.95);
+    box-shadow: 0 0 4px rgba(52, 211, 153, 0.35);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.25);
+    box-shadow: 0 0 9px rgba(52, 211, 153, 0.85);
+  }
+}
+
+.animate-health-regen {
+  animation: health-regen-pulse 1.35s ease-in-out infinite;
+}
+
+@keyframes gang-loyalty-levelup-pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+    border-color: rgba(52, 211, 153, 0.9);
+  }
+  25% {
+    transform: scale(1.06);
+    box-shadow: 0 0 18px 2px rgba(251, 191, 36, 0.85), 0 0 8px rgba(52, 211, 153, 0.85);
+    border-color: rgba(251, 191, 36, 1);
+  }
+  50% {
+    transform: scale(1.015);
+    box-shadow: 0 0 8px 1px rgba(52, 211, 153, 0.55);
+    border-color: rgba(52, 211, 153, 0.9);
+  }
+  75% {
+    transform: scale(1.05);
+    box-shadow: 0 0 16px 2px rgba(251, 191, 36, 0.8);
+    border-color: rgba(251, 191, 36, 0.95);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+  }
+}
+
+.animate-loyalty-levelup {
+  animation: gang-loyalty-levelup-pulse 1.45s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-phone-rotate {
+    animation: none;
+    transform: rotate(-90deg);
+  }
+
+  .animate-health-regen,
+  .animate-loyalty-levelup {
+    animation: none;
+  }
+}
+
+/* Stage wrapper: normal fullscreen or auto-rotated +90deg widescreen landscape */
+.game-stage-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #090d14;
+}
+
+.game-stage-shell.rotated-landscape {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+  overflow: hidden;
+  will-change: transform;
+}
+
+/* Prevent vh-sized modals from overflowing a CSS-rotated portrait screen */
+.game-stage-shell.rotated-landscape [class*="max-h-["] {
+  max-height: 94%;
+}
+
+/* Unified Corner-Grid HUD & Mobile Gamepad Architecture */
+.game-hud-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  display: grid;
+  padding:
+    max(0.5rem, env(safe-area-inset-top))
+    max(0.5rem, env(safe-area-inset-right))
+    max(0.5rem, env(safe-area-inset-bottom))
+    max(0.5rem, env(safe-area-inset-left));
+  gap: 0.375rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "tl tr"
+    "tc tc"
+    "mc mc"
+    "bl br"
+    "bc bc";
+}
+
+@media (min-width: 640px) {
+  .game-hud-grid {
+    padding:
+      max(0.75rem, env(safe-area-inset-top))
+      max(0.75rem, env(safe-area-inset-right))
+      max(0.75rem, env(safe-area-inset-bottom))
+      max(0.75rem, env(safe-area-inset-left));
+    gap: 0.5rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "tl tc tr"
+      "ml mc mr"
+      "bl bc br";
+  }
+}
+
+/* Force widescreen 3-column HUD grid inside auto-rotated & compact landscape screens */
+.landscape-compact .game-hud-grid {
+  padding:
+    max(0.45rem, env(safe-area-inset-top))
+    max(0.55rem, env(safe-area-inset-right))
+    max(0.45rem, env(safe-area-inset-bottom))
+    max(0.55rem, env(safe-area-inset-left));
+  gap: 0.25rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "tl tc tr"
+    "ml mc mr"
+    "bl bc br";
+}
+
+/* Remap physical portrait safe-area insets when rotated +90deg clockwise */
+.rotated-landscape .game-hud-grid {
+  padding:
+    max(0.45rem, env(safe-area-inset-right))
+    max(0.55rem, env(safe-area-inset-bottom))
+    max(0.45rem, env(safe-area-inset-left))
+    max(0.55rem, env(safe-area-inset-top));
+}
+
+.hud-zone-tl {
+  grid-area: tl;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  justify-self: start;
+  align-self: start;
+  min-width: 0;
+}
+
+.hud-zone-tc {
+  grid-area: tc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  justify-self: center;
+  align-self: start;
+  width: 100%;
+  max-width: 28rem;
+  min-width: 0;
+}
+
+.hud-zone-tr {
+  grid-area: tr;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.375rem;
+  justify-self: end;
+  align-self: start;
+  min-width: 0;
+}
+
+.hud-tr-main-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.375rem;
+}
+
+.hud-zone-ml {
+  grid-area: mc;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0.3rem;
+  justify-self: start;
+  align-self: start;
+  width: 100%;
+  max-width: 220px;
+  min-width: 0;
+  z-index: 22;
+}
+
+@media (min-width: 640px) {
+  .hud-zone-ml {
+    grid-area: ml;
+    max-width: 265px;
+  }
+}
+
+.landscape-compact .hud-zone-ml {
+  grid-area: ml;
+  max-width: 215px;
+}
+
+.hud-zone-mc {
+  grid-area: mc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  min-width: 0;
+  min-height: 0;
+  padding-bottom: 0.25rem;
+}
+
+.hud-zone-bl {
+  grid-area: bl;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  justify-self: start;
+  align-self: end;
+  touch-action: none;
+}
+
+.hud-zone-bc {
+  grid-area: bc;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  justify-self: center;
+  align-self: end;
+  min-width: 0;
+}
+
+.hud-zone-br {
+  grid-area: br;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  justify-self: end;
+  align-self: end;
+  touch-action: none;
+}
+
+.gamepad-utility-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  max-width: 17.5rem;
+}
+
+.gamepad-action-grid {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  grid-template-rows: auto auto;
+  gap: 0.3rem;
+  align-items: end;
+}
+
+.gamepad-joystick-base {
+  position: relative;
+  width: clamp(106px, 25vw, 144px);
+  height: clamp(106px, 25vw, 144px);
+  border-radius: 9999px;
+  touch-action: none;
+}
+
+.gamepad-btn-touch {
+  min-width: 42px;
+  min-height: 42px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Compact rotated / landscape setup for all buttons & HUD corners */
+.landscape-compact .hud-zone-tl,
+.landscape-compact .hud-zone-tr {
+  gap: 0.18rem;
+}
+
+.landscape-compact .hud-zone-bl,
+.landscape-compact .hud-zone-br {
+  gap: 0.24rem;
+}
+
+.landscape-compact .hud-minimap-canvas {
+  width: 60px !important;
+  height: 60px !important;
+}
+
+.landscape-compact .hud-tr-main-row {
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+
+.landscape-compact .hud-pursuit-equalizer {
+  display: none;
+}
+
+.landscape-compact .hud-pursuit-card {
+  margin-top: 0.2rem;
+  padding: 0.2rem 0.32rem;
+}
+
+.landscape-compact .gamepad-joystick-base {
+  width: 94px;
+  height: 94px;
+}
+
+.landscape-compact .gamepad-utility-row {
+  gap: 0.22rem;
+  max-width: 16.5rem;
+}
+
+.landscape-compact .gamepad-action-grid {
+  gap: 0.24rem;
+}
+
+.landscape-compact .gamepad-btn-touch {
+  min-width: 38px;
+  min-height: 36px;
+}
+
+.landscape-compact .hud-quick-bar .gamepad-btn-touch {
+  min-width: 34px;
+  min-height: 30px;
+}
+
+@media (max-height: 500px) and (min-width: 560px) {
+  .game-hud-grid {
+    gap: 0.22rem;
+  }
+
+  .hud-minimap-canvas {
+    width: 60px !important;
+    height: 60px !important;
+  }
+
+  .hud-tr-main-row {
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+
+  .hud-pursuit-equalizer {
+    display: none;
+  }
+
+  .hud-pursuit-card {
+    margin-top: 0.2rem;
+    padding: 0.2rem 0.32rem;
+  }
+
+  .gamepad-joystick-base {
+    width: 94px;
+    height: 94px;
+  }
+}
+
+
